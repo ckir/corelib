@@ -42,14 +42,14 @@
         "@ckirg/corelib": "workspace:*",
         "@ckirg/corelib-markets": "workspace:*",
         "@hono/node-server": "^2.1.11",
-        "hono": "^4.13.19",
+        "hono": "^4.13.23",
         "ky": "^2.2.0",
         "serialize-error": "^13.1.0"
     },
     "devDependencies": {
-        "@cloudflare/vite-plugin": "^1.70.1",
+        "@cloudflare/vite-plugin": "^1.72.0",
         "@cloudflare/vitest-pool-workers": "^0.23.0",
-        "@cloudflare/workers-types": "^5.20261120.1",
+        "@cloudflare/workers-types": "^5.20261202.1",
         "@types/aws-lambda": "^8.10.164",
         "@types/deno": "catalog:",
         "@types/node": "catalog:",
@@ -58,9 +58,9 @@
         "tsup": "catalog:",
         "typedoc": "^0.28.20",
         "typescript": "catalog:",
-        "vite": "^8.3.8",
+        "vite": "^8.4.1",
         "@vitest/coverage-v8": "catalog:",
         "vitest": "catalog:",
-        "wrangler": "^4.166.0"
+        "wrangler": "^4.171.0"
     }
 }

@@ -41,7 +41,7 @@
         "basic-ftp": "^6.2.6",
         "ky": "^2.2.0",
         "luxon": "^3.7.2",
-        "mongodb": "^7.9.1",
+        "mongodb": "^7.10.0",
         "serialize-error": "^13.1.0"
     }
 }

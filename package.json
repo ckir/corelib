@@ -10,14 +10,14 @@
         "@types/ws": "catalog:",
         "cross-env": "^10.1.0",
         "del-cli": "^8.0.1",
-        "dependency-cruiser": "^18.8.0",
+        "dependency-cruiser": "^18.9.0",
         "msw": "^3.0.8",
-        "nx": "^24.0.6",
+        "nx": "^24.1.1",
         "tsup": "catalog:",
         "tsx": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:",
-        "ws": "^8.23.0"
+        "ws": "^8.23.1"
     },
     "scripts": {
         "build-all": "pnpm -r build",
