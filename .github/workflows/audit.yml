@@ -69,5 +69,6 @@ jobs:
       - name: Run cargo-deny
         uses: EmbarkStudios/cargo-deny-action@v2
         with:
+          rust-version: "1.99.0"
           manifest-path: rust/Cargo.toml
           command: check

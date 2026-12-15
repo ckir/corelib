@@ -196,6 +196,22 @@ checks; validate those via `pnpm build-all` / CI, or `cargo test` in `rust/` whe
 `lefthook` is installed globally (`lefthook version`). After cloning, run `lefthook install` once to
 write `.git/hooks/pre-commit` and `.git/hooks/pre-push`.
 
+### "Fix X on ci" — end-to-end shorthand (user convention)
+
+When the user types "Fix something on ci" (e.g. "Fix the failing tests on ci"), it means the **complete
+loop, end-to-end**, without pausing for confirmation between steps:
+
+1. **Fix** — diagnose and fix the CI issue.
+2. **Push** — push the fix (branch if not on one).
+3. **PR** — open a pull request.
+4. **CI green** — wait for/ensure CI passes on the PR; iterate on failures.
+5. **Merge** — merge the PR once green.
+6. **Local cleanup** — delete the local branch, checkout `main`, pull.
+
+The user has pre-authorized this entire sequence with the single phrase; intermediate checkpoints
+(push? PR? merge? cleanup?) do not require asking. For this trigger phrase only, this overrides the
+"do not proceed past a question" rule in §8.
+
 ## 11. Test Maintenance
 
 Every code change **MUST** be accompanied by corresponding test updates. Tests must always reflect the
