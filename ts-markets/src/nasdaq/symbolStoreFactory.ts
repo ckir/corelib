@@ -35,11 +35,7 @@ type StoreArg =
 	| undefined;
 
 type Backend =
-	| "sqlite"
-	| "turso"
-	| "mongodb"
-	| "injected-database"
-	| "injected-store";
+	"sqlite" | "turso" | "mongodb" | "injected-database" | "injected-store";
 
 function isDatabase(arg: unknown): arg is Database {
 	return (
