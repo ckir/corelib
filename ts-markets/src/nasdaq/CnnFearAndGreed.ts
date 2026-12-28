@@ -75,9 +75,7 @@ export enum CnnFearAndGreedFilter {
  * Can be a single filter, an array of filters, or "full" to return the entire response body.
  */
 export type CnnFilterInput =
-	| CnnFearAndGreedFilter
-	| CnnFearAndGreedFilter[]
-	| "full";
+	CnnFearAndGreedFilter | CnnFearAndGreedFilter[] | "full";
 
 const ALL_KEYS = Object.values(
 	CnnFearAndGreedFilter,
