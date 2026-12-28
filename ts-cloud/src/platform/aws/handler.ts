@@ -1,4 +1,4 @@
-import { handle } from "hono/aws-lambda";
+import { handle } from "@hono/aws-lambda";
 import { createEdgeLogger } from "../../core/logger";
 import { createRouter } from "../../core/router";
 

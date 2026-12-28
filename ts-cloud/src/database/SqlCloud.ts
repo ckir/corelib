@@ -26,8 +26,12 @@ sqlRouter.use("*", async (c, next) => {
 	await next();
 });
 
+type QueryParams = Parameters<
+	Awaited<ReturnType<typeof createDatabase>>["query"]
+>[1];
+
 /** `params` may be omitted, a positional array, or a plain named-parameter object. */
-function isValidParams(params: unknown): boolean {
+function isValidParams(params: unknown): params is QueryParams {
 	if (params === undefined || Array.isArray(params)) return true;
 	if (typeof params !== "object" || params === null) return false;
 	const proto = Object.getPrototypeOf(params);
@@ -41,7 +45,10 @@ function isValidParams(params: unknown): boolean {
  */
 sqlRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 	try {
-		const body = await c.req.json().catch(() => null);
+		// Shape claimed by the client; each field is still checked at runtime below.
+		const body = await c.req
+			.json<{ sql?: unknown; params?: unknown }>()
+			.catch(() => null);
 
 		if (!body) {
 			c.get("logger")?.debug("sql: rejected", { reason: "missing body" });

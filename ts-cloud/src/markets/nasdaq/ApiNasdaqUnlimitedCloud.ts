@@ -73,7 +73,10 @@ nasdaqRouter.get(
  */
 nasdaqRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 	try {
-		const body = await c.req.json().catch(() => null);
+		// Shape claimed by the client; each field is still checked at runtime below.
+		const body = await c.req
+			.json<{ url?: unknown; options?: KyOptions; endPoints?: unknown }>()
+			.catch(() => null);
 		if (!body) {
 			return c.json(
 				{ status: "error", reason: { message: "Missing body" } },
