@@ -11,6 +11,9 @@ function compile(
 	const build = (exprs: string[]) => exprs.map((e) => new Cron(e, opts));
 	const include = build(includeExprs);
 	const exclude = build(excludeExprs);
+	// croner only looks at the timezone when it first evaluates a date, which for a job is inside the
+	// timer. Evaluate once here so an invalid zone throws to the caller.
+	for (const c of [...include, ...exclude]) c.match(new Date());
 	// croner's match(): `nextRun(now)` is the NEXT occurrence and is never null for a recurring
 	// expression, so it cannot answer "does this match now".
 	return (now) =>
@@ -19,7 +22,7 @@ function compile(
 
 /**
  * True when ANY include expression matches `now` and NO exclude expression does.
- * Throws if an expression is invalid.
+ * Throws if an expression or the timezone is invalid.
  */
 export function shouldRunNow(
 	includeExprs: string[],
@@ -35,7 +38,7 @@ export function shouldRunNow(
  * NONE of the exclude crons match.
  *
  * Supports 6-field cron expressions (seconds). The expressions are validated and compiled once, so an
- * invalid one throws here rather than inside the timer. The schedule is polled every second against
+ * invalid one (or an invalid timezone) throws here rather than inside the timer. The schedule is polled every second against
  * the wall clock: a second skipped by a stalled event loop is not replayed, and a handler that takes
  * longer than a second can overlap with the next run.
  *
