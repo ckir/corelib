@@ -11,7 +11,7 @@
         "cross-env": "^10.1.0",
         "del-cli": "^8.0.1",
         "dependency-cruiser": "^18.9.1",
-        "msw": "^3.0.11",
+        "msw": "^3.0.13",
         "nx": "^24.2.1",
         "tsup": "catalog:",
         "tsx": "catalog:",
