@@ -131,7 +131,7 @@ const secrets = {
 
 function go(init: RequestInit = {}, url = START) {
 	// ky's fetch type wants a Request; a URL string works the same here.
-	const send = guardedFetch() as (
+	const send = guardedFetch() as unknown as (
 		u: string,
 		i: RequestInit,
 	) => Promise<Response>;
