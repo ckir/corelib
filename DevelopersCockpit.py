@@ -204,7 +204,7 @@ def build_rust_linux():
 def get_health_cmd():
     tools = [
         'pnpm --version', 'cargo --version', 'python --version', 'git --version', 'gh --version',
-        'pnpm -C ts-cloud exec wrangler --version', 'gcloud --version', 'sam --version', 'docker --version',
+        'pnpm -C ts-cloud exec cf --version', 'gcloud --version', 'sam --version', 'docker --version',
         'act --version', 'fd --version', 'sd --version', 'rip --version', 'sops --version --check-for-updates',
         'rg --version', 'bat --version', 'eza --version', 'jq --version', 'yq --version',
         'ast-grep --version', 'rtk --version', 'watchexec --version', 'ruff --version',

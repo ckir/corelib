@@ -185,7 +185,7 @@ Owner: repository maintainer. No slot assigned yet.
 - **Historical route answers 500 to bad `options`** — `options: true` returns 500 instead of 400
   (`ts-cloud/src/markets/nasdaq/HistoricalCloud.ts`, measured). *Do:* validate the shape and answer 400.
 - **CI never runs the Worker tests or the packaging checks** — `.github/workflows/pipeline.yml` skips the
-  ts-cloud Worker integration tests, `wrangler deploy --dry-run` and `scripts/package-lambda.sh`.
+  ts-cloud Worker integration tests, `cf deploy --dry-run` and `scripts/package-lambda.sh`.
   *Do:* add them to the pipeline.
 - **Dependabot cannot update the JSR dependency** — the npm update job fails on
   `@jsr/gadicc__yahoo-finance2` (404 / `private_source_authentication_failure`), so

@@ -3,5 +3,9 @@
   "compilerOptions": {
     "types": ["bun-types", "deno", "node", "@cloudflare/workers-types"]
   },
-  "include": ["src", "tsup.config.ts"]
+  "include": [
+    "src",
+    "tsup.config.ts",
+    ".cloudflare/types"
+  ]
 }

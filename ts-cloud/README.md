@@ -71,7 +71,7 @@ Every `/api/v1` route except `/api/v1/health` (and `/health`) requires a bearer 
 curl -H "Authorization: Bearer $CORELIB_API_TOKEN" https://your-service-url/api/v1/markets/nasdaq/status
 ```
 
-- Set `CORELIB_API_TOKEN` as a binding/secret on every platform (`wrangler secret put CORELIB_API_TOKEN`, the `ApiToken` parameter in `sam-corelib/template.yaml`, or an env var on Cloud Run).
+- Set `CORELIB_API_TOKEN` as a binding/secret on every platform (`cf workers secrets update CORELIB_API_TOKEN --worker ts-cloud`, the `ApiToken` parameter in `sam-corelib/template.yaml`, or an env var on Cloud Run).
 - **Fail-closed:** if no token is configured the service answers `503` to protected routes; a missing or wrong token answers `401`.
 - The examples below omit the `Authorization` header for brevity; add it to each call.
 - **Proxy targets are restricted.** `/api/v1/ky` only fetches `http(s)` URLs without credentials, and refuses loopback, private, link-local (cloud metadata) and `.local`/`.internal` hosts with `400`. `/api/v1/markets/nasdaq` only fetches `nasdaq.com` hosts. The same checks apply to every redirect hop (at most 5; a refused one returns `403`, and another origin receives only content-negotiation and caching headers). Of the client `options`, only `method`, `headers`, `body`, `json`, `searchParams` and `timeout` are forwarded; the rest are dropped. Host names are checked as written: a public name that resolves to a private address is not detected.
@@ -165,36 +165,52 @@ curl -X POST https://your-service-url/api/v1/sql \
 
 ## Configuration Boilerplate
 
-### Cloudflare Workers (`wrangler.toml`)
+### Cloudflare Workers (`cloudflare.config.ts`)
 
-The project ships with a `wrangler.toml`. Below is its current structure — adjust `name`, `main`, and the commented `[vars]` block to suit your account. The `[alias]` stubs are **required** to keep Node-only server deps (pino, postgres, @libsql/client) out of the Cloudflare bundle:
+The Worker is built and deployed with Cloudflare's `cf` CLI. `cloudflare.config.ts` declares the Worker and its bindings:
 
-```toml
-name = "ts-cloud"
-main = "src/platform/cloudflare/worker.ts"
-compatibility_date = "2025-02-04"
-compatibility_flags = ["nodejs_compat"]
+```ts
+import { bindings, defineConfig } from "cf/config";
 
-# Stubs for Node-only deps that must not execute on the edge.
-# Keep these — removing them breaks the Cloudflare bundle.
-[alias]
-"pino"                                = "./src/platform/cloudflare/server-dep-stub.mjs"
-"pino-pretty"                         = "./src/platform/cloudflare/server-dep-stub.mjs"
-"pino-lambda"                         = "./src/platform/cloudflare/server-dep-stub.mjs"
-"pino-socket"                         = "./src/platform/cloudflare/server-dep-stub.mjs"
-"@google-cloud/pino-logging-gcp-config" = "./src/platform/cloudflare/server-dep-stub.mjs"
-"postgres"                            = "./src/platform/cloudflare/server-dep-stub.mjs"
-"@libsql/client"                      = "./src/platform/cloudflare/server-dep-stub.mjs"
-"basic-ftp"                           = "./src/platform/cloudflare/server-dep-stub.mjs"
-"mongodb"                             = "./src/platform/cloudflare/server-dep-stub.mjs"
+export default defineConfig({
+	worker: {
+		name: "ts-cloud",
+		compatibilityDate: "2025-02-04",
+		compatibilityFlags: [
+			"nodejs_compat",
+		],
+		entrypoint: "src/platform/cloudflare/worker.ts",
+		env: {
+			PLATFORM: bindings.text("cloudflare"),
+			// Set once with `cf workers secrets`; the protected routes answer 503 without it.
+			CORELIB_API_TOKEN: bindings.secret(),
+			// Optional Turso settings: CORELIB_TURSO_URL, CORELIB_TURSO_TOKEN.
+		},
+	},
+});
+```
 
-[dev]
-port = 3000
+`wrangler.config.ts` holds the bundler settings. `cf` hands the build to Wrangler, so keep `@cloudflare/vite-plugin` out of this package. The `alias` stubs are **required** to keep Node-only server deps out of the Cloudflare bundle:
 
-[vars]
-PLATFORM = "cloudflare"
-# CORELIB_TURSO_URL   = ""   # set via wrangler secret put CORELIB_TURSO_URL
-# CORELIB_TURSO_TOKEN = ""   # set via wrangler secret put CORELIB_TURSO_TOKEN
+```ts
+import { defineWranglerConfig } from "wrangler/experimental-config";
+
+export default defineWranglerConfig({
+	alias: {
+		pino: "./src/platform/cloudflare/server-dep-stub.mjs",
+		"pino-pretty": "./src/platform/cloudflare/server-dep-stub.mjs",
+		"pino-lambda": "./src/platform/cloudflare/server-dep-stub.mjs",
+		"pino-socket": "./src/platform/cloudflare/server-dep-stub.mjs",
+		"@google-cloud/pino-logging-gcp-config": "./src/platform/cloudflare/server-dep-stub.mjs",
+		postgres: "./src/platform/cloudflare/server-dep-stub.mjs",
+		"@libsql/client": "./src/platform/cloudflare/server-dep-stub.mjs",
+		"basic-ftp": "./src/platform/cloudflare/server-dep-stub.mjs",
+		mongodb: "./src/platform/cloudflare/server-dep-stub.mjs",
+	},
+	dev: {
+		port: 3000,
+	},
+});
 ```
 
 ### AWS Lambda
@@ -228,7 +244,7 @@ pnpm install
 ```
 
 ### Local Development (Cloudflare)
-Run the service locally using Wrangler and Vitest:
+Run the service locally using `cf dev` and Vitest:
 ```bash
 # Start local dev server
 pnpm run dev
@@ -251,13 +267,19 @@ This generates:
 ## Deployment
 
 ### Cloudflare Workers
-Run from `ts-cloud/`; wrangler is a dev dependency and reads `wrangler.toml`:
+Run from `ts-cloud/`; `cf` is a dev dependency and reads `cloudflare.config.ts`:
 ```bash
-pnpm exec wrangler login                     # once; or export CLOUDFLARE_API_TOKEN
-pnpm exec wrangler secret put CORELIB_API_TOKEN
-pnpm exec wrangler deploy
+pnpm exec cf auth login                      # once; or export CLOUDFLARE_API_TOKEN
+pnpm exec cf deploy --dry-run
+pnpm exec cf deploy
 ```
-Without the `CORELIB_API_TOKEN` secret, `/api/v1/*` answers 503. Roll back with `pnpm exec wrangler rollback`.
+For the first deploy, pass the token from a private file: `pnpm exec cf deploy --secrets-file <path>` (a `.env` file with `CORELIB_API_TOKEN=...`). Without that secret, `/api/v1/*` answers 503.
+
+To roll back, find the previous version and send all traffic to it:
+```bash
+pnpm exec cf workers deployments list --worker ts-cloud
+pnpm exec cf workers deployments create --worker ts-cloud --strategy percentage --versions '[{"version_id":"<id>","percentage":100}]'
+```
 
 ### AWS Lambda
 The package is more than `handler.js`: it is `handler.mjs`, its chunk files and the native module `corelib-rust.node`. Build it with the script, not by hand:

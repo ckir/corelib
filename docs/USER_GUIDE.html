@@ -630,8 +630,8 @@ curl -X POST https://your-service-url/api/v1/markets/nasdaq/historical \
 <h4>Build and deploy <span class="tag ill">illustrative</span></h4>
 <p>From a clone, <code>pnpm --filter @ckirg/corelib-cloud build</code> (script <code>build</code> in <code>ts-cloud</code>) produces <code>dist/cloudflare/worker.js</code>, <code>dist/aws/handler.mjs</code> and <code>dist/cloudrun/server.js</code>. Deploying is outside the scope of the local examples and was not run:</p>
 <pre><code># Cloudflare (from ts-cloud/)
-pnpm exec wrangler secret put CORELIB_API_TOKEN
-pnpm exec wrangler deploy
+pnpm exec cf deploy --secrets-file &lt;path&gt;   # first time: CORELIB_API_TOKEN=...
+pnpm exec cf deploy
 
 # AWS Lambda (from the repo root; needs docker, pnpm, zip)
 scripts/package-lambda.sh
@@ -639,7 +639,7 @@ aws lambda update-function-code --function-name corelib --zip-file fileb://ts-cl
 
 # Cloud Run
 gcloud run deploy ts-cloud --source . --command node --args dist/cloudrun/server.js</code></pre>
-<p>Environment for deployments: <code>CORELIB_API_TOKEN</code> (required), <code>CORELIB_TURSO_URL</code> and <code>CORELIB_TURSO_TOKEN</code> (SQL route only), <code>PORT</code> (Cloud Run, default 3000). Keep the Worker's <code>[alias]</code> stubs in <code>wrangler.toml</code>; removing them breaks the bundle. On Lambda the native module must be built against glibc 2.34, which is why the script builds inside <code>amazonlinux:2023</code>.</p>
+<p>Environment for deployments: <code>CORELIB_API_TOKEN</code> (required), <code>CORELIB_TURSO_URL</code> and <code>CORELIB_TURSO_TOKEN</code> (SQL route only), <code>PORT</code> (Cloud Run, default 3000). Keep the Worker's <code>alias</code> stubs in <code>ts-cloud/wrangler.config.ts</code>; removing them breaks the bundle. On Lambda the native module must be built against glibc 2.34, which is why the script builds inside <code>amazonlinux:2023</code>.</p>
 
 <h2 id="confref">12. Configuration reference</h2>
 <h3>Config keys (bundled defaults)</h3>

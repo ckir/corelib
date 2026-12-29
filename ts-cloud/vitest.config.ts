@@ -16,9 +16,6 @@ export default defineConfig({
 				lines: 83,
 			},
 		},
-		workers: {
-			wrangler: { configPath: "./wrangler.toml" },
-		},
 		include: ["src/**/*.{test,spec}.ts"],
 	},
 });

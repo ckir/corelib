@@ -1,11 +1,5 @@
-// NOTE: @cloudflare/vitest-pool-workers@0.16.13 (vitest 4 era) dropped the
-// "./config" entrypoint and `defineWorkersConfig`. The correct API is
-// `cloudflareTest` (Vite plugin) from the package root, combined with
-// `defineConfig` from vitest/config. The v3 → v4 codemod bundled at
-// ./node_modules/@cloudflare/vitest-pool-workers/dist/codemods/vitest-v3-to-v4.mjs
-// documents this migration.
 import { createRequire } from "node:module";
-import { cloudflareTest } from "@cloudflare/vitest-pool-workers";
+import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
 
 const require = createRequire(import.meta.url);
@@ -13,7 +7,7 @@ const require = createRequire(import.meta.url);
 export default defineConfig({
 	plugins: [
 		cloudflareTest({
-			wrangler: { configPath: "./wrangler.toml" },
+			config: true,
 			// A throwaway token so the protected routes can be exercised.
 			miniflare: { bindings: { CORELIB_API_TOKEN: "worker-t0ken-t0ken" } },
 		}),

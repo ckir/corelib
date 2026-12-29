@@ -61,7 +61,7 @@ The monorepo uses a strictly staged GitHub Actions pipeline:
 Claude Code's `Read`/`Grep`/`Glob` already use ripgrep — keep using them for reading/searching; this rule governs shell calls. See §7 for the rtk wrapper that auto-routes shell commands to these binaries.
 
 The following tools are available in the development environment and should be used for relevant tasks:
-- **Cloud & Serverless**: `wrangler` (Cloudflare), `sam` (AWS), `gcloud` (GCP).
+- **Cloud & Serverless**: `cf` (Cloudflare), `sam` (AWS), `gcloud` (GCP).
 - **Automation & Containers**: `act` (Local GitHub Actions), `docker` (Docker Desktop), `gh` (GitHub CLI).
 - **Environment**: `wsl` (Ubuntu 24.04).
 - **Security & Secrets**: `sops` (Mozilla SOPS).
@@ -189,7 +189,7 @@ manually re-running everything after each edit:
   built before tests run so workspace resolution is correct (§4 CI/CD).
 
 During iteration, use targeted checks (`rtk vitest run <file>`, `tsc --noEmit`); let the hooks run the
-full gate at commit/push. The Rust FFI crate and the Cloudflare worker (`wrangler`) are **not** in the
+full gate at commit/push. The Rust FFI crate and the Cloudflare worker (`cf`) are **not** in the
 local gate — the `.node` binary is prebuilt and CI already runs the multi-OS rust build and worker
 checks; validate those via `pnpm build-all` / CI, or `cargo test` in `rust/` when changing FFI logic.
 
