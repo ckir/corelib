@@ -37,7 +37,7 @@
         "@libsql/client": "^0.18.0",
         "confbox": "^0.3.2",
         "croner": "^11.2.1",
-        "deepmerge-ts": "^8.0.3",
+        "deepmerge-ts": "^9.0.0",
         "ky": "^2.3.0",
         "luxon": "^3.7.2",
         "pino": "^10.4.0",
