@@ -69,13 +69,17 @@ describe("generic proxy /api/v1/ky SSRF guard", () => {
 		const out = (await res.json()) as Array<{ status: string }>;
 		expect(out.map((r) => r.status)).toEqual(["error", "success"]);
 		expect(endPoint).toHaveBeenCalledTimes(1);
-		expect(endPoint).toHaveBeenCalledWith("https://example.com/", {});
+		expect(endPoint).toHaveBeenCalledWith("https://example.com/", {
+			fetch: expect.any(Function),
+		});
 	});
 
 	it("still proxies a public URL", async () => {
 		const res = await post("/api/v1/ky", { url: "https://example.com/data" });
 		expect(res.status).toBe(200);
-		expect(endPoint).toHaveBeenCalledWith("https://example.com/data", {});
+		expect(endPoint).toHaveBeenCalledWith("https://example.com/data", {
+			fetch: expect.any(Function),
+		});
 	});
 });
 

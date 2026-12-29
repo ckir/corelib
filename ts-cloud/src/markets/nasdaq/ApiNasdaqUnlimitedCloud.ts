@@ -8,10 +8,10 @@
 import { endPoint } from "@ckirg/corelib";
 import { getNasdaqHeaders, getSymbolsTop100 } from "@ckirg/corelib-markets";
 import { type Context, Hono } from "hono";
-import type { Options as KyOptions } from "ky";
 import { serializeError } from "serialize-error";
 import { errorStatus, toContentfulStatus } from "../../core/http-status";
 import { rejectOversizedBulk } from "../../core/limits";
+import { guardedFetch, sanitizeProxyOptions } from "../../core/proxy-request";
 import type { AppEnv } from "../../core/types";
 import { checkProxyTarget } from "../../core/url-guard";
 
@@ -75,7 +75,7 @@ nasdaqRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 	try {
 		// Shape claimed by the client; each field is still checked at runtime below.
 		const body = await c.req
-			.json<{ url?: unknown; options?: KyOptions; endPoints?: unknown }>()
+			.json<{ url?: unknown; options?: unknown; endPoints?: unknown }>()
 			.catch(() => null);
 		if (!body) {
 			return c.json(
@@ -91,8 +91,16 @@ nasdaqRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 			if (blocked) {
 				return c.json({ status: "error", reason: { message: blocked } }, 400);
 			}
-			const headers = { ...getNasdaqHeaders(url), ...(options?.headers ?? {}) };
-			const result = await endPoint(url, { ...options, headers });
+			const safe = sanitizeProxyOptions(options);
+			const headers = {
+				...getNasdaqHeaders(url),
+				...(safe.headers as Record<string, string> | undefined),
+			};
+			const result = await endPoint(url, {
+				...safe,
+				headers,
+				fetch: guardedFetch(NASDAQ_ONLY),
+			});
 
 			if (result.status === "success") {
 				const finalStatus = toContentfulStatus(result.value.status);
@@ -113,7 +121,7 @@ nasdaqRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 			const tooMany = rejectOversizedBulk(c, endPoints);
 			if (tooMany) return tooMany;
 			const results = await Promise.all(
-				endPoints.map(async (ep: { url: string; options?: KyOptions }) => {
+				endPoints.map(async (ep: { url: string; options?: unknown }) => {
 					const blocked = checkProxyTarget(ep?.url, NASDAQ_ONLY);
 					if (blocked) {
 						return {
@@ -121,11 +129,16 @@ nasdaqRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 							reason: { message: blocked, status: 400 },
 						};
 					}
+					const safe = sanitizeProxyOptions(ep.options);
 					const headers = {
 						...getNasdaqHeaders(ep.url),
-						...(ep.options?.headers ?? {}),
+						...(safe.headers as Record<string, string> | undefined),
 					};
-					const result = await endPoint(ep.url, { ...ep.options, headers });
+					const result = await endPoint(ep.url, {
+						...safe,
+						headers,
+						fetch: guardedFetch(NASDAQ_ONLY),
+					});
 					// For bulk, we still return the full RequestResult objects in an array
 					return result;
 				}),
@@ -186,7 +199,10 @@ nasdaqRouter.get("/", async (c: Context<AppEnv>): Promise<Response> => {
 		}
 
 		const headers = getNasdaqHeaders(url);
-		const result = await endPoint(url, { headers });
+		const result = await endPoint(url, {
+			headers,
+			fetch: guardedFetch(NASDAQ_ONLY),
+		});
 
 		if (result.status === "success") {
 			return c.json(result.value.body, toContentfulStatus(result.value.status));

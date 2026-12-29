@@ -7,9 +7,9 @@
 
 import { endPoint } from "@ckirg/corelib";
 import { type Context, Hono } from "hono";
-import type { Options as KyOptions } from "ky";
 import { errorStatus, toContentfulStatus } from "../core/http-status";
 import { rejectOversizedBulk } from "../core/limits";
+import { guardedFetch, sanitizeProxyOptions } from "../core/proxy-request";
 import type { AppEnv } from "../core/types";
 import { checkProxyTarget } from "../core/url-guard";
 
@@ -51,7 +51,7 @@ kyRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 	try {
 		// Shape claimed by the client; each field is still checked at runtime below.
 		const body = await c.req
-			.json<{ url?: unknown; options?: KyOptions; endPoints?: unknown }>()
+			.json<{ url?: unknown; options?: unknown; endPoints?: unknown }>()
 			.catch(() => null);
 
 		if (!body) {
@@ -68,9 +68,7 @@ kyRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 			// Rejected entries carry no `cid`, so this is wider than RequestResult.
 			const results = await Promise.all(
 				body.endPoints.map(
-					async (
-						ep: { url: string; options?: KyOptions } | null | undefined,
-					) => {
+					async (ep: { url: string; options?: unknown } | null | undefined) => {
 						if (!ep?.url) {
 							return {
 								status: "error",
@@ -84,7 +82,10 @@ kyRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 								reason: { message: blocked, status: 400 },
 							};
 						}
-						return await endPoint(ep.url, ep.options || {});
+						return await endPoint(ep.url, {
+							...sanitizeProxyOptions(ep.options),
+							fetch: guardedFetch(),
+						});
 					},
 				),
 			);
@@ -97,7 +98,10 @@ kyRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 			if (blocked) {
 				return c.json({ status: "error", reason: { message: blocked } }, 400);
 			}
-			const result = await endPoint(body.url, body.options || {});
+			const result = await endPoint(body.url, {
+				...sanitizeProxyOptions(body.options),
+				fetch: guardedFetch(),
+			});
 			if (result.status === "success") {
 				const finalStatus = toContentfulStatus(result.value.status);
 				const headers = result.value.headers || {};
@@ -164,7 +168,7 @@ kyRouter.get("/", async (c: Context<AppEnv>): Promise<Response> => {
 			return c.json({ status: "error", reason: { message: blocked } }, 400);
 		}
 
-		const result = await endPoint(url, {});
+		const result = await endPoint(url, { fetch: guardedFetch() });
 
 		if (result.status === "success") {
 			const finalStatus = toContentfulStatus(result.value.status);
