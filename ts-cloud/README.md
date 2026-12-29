@@ -71,7 +71,7 @@ Every `/api/v1` route except `/api/v1/health` (and `/health`) requires a bearer 
 curl -H "Authorization: Bearer $CORELIB_API_TOKEN" https://your-service-url/api/v1/markets/nasdaq/status
 ```
 
-- Set `CORELIB_API_TOKEN` as a binding/secret on every platform (`pnpm exec cf workers secrets update CORELIB_API_TOKEN --worker ts-cloud --type secret_text`, the `ApiToken` parameter in `sam-corelib/template.yaml`, or an env var on Cloud Run).
+- Set `CORELIB_API_TOKEN` as a binding/secret on every platform (`pnpm exec cf workers secrets update CORELIB_API_TOKEN --worker ts-cloud --type secret_text` once the Worker exists, the `ApiToken` parameter in `sam-corelib/template.yaml`, or an env var on Cloud Run).
 - **Fail-closed:** if no token is configured the service answers `503` to protected routes; a missing or wrong token answers `401`.
 - The examples below omit the `Authorization` header for brevity; add it to each call.
 - **Proxy targets are restricted.** `/api/v1/ky` only fetches `http(s)` URLs without credentials, and refuses loopback, private, link-local (cloud metadata) and `.local`/`.internal` hosts with `400`. `/api/v1/markets/nasdaq` only fetches `nasdaq.com` hosts. The same checks apply to every redirect hop (at most 5; a refused one returns `403`, and another origin receives only content-negotiation and caching headers). Of the client `options`, only `method`, `headers`, `body`, `json`, `searchParams` and `timeout` are forwarded; the rest are dropped. Host names are checked as written: a public name that resolves to a private address is not detected.
@@ -248,7 +248,7 @@ Run the service locally using `cf dev` and Vitest:
 # Start local dev server
 pnpm run dev
 
-# Run worker-specific tests
+# Run worker-specific tests (needs a prior `pnpm build` of the workspace)
 pnpm run test:worker
 ```
 
@@ -272,13 +272,14 @@ pnpm exec cf auth login                      # once; or export CLOUDFLARE_API_TO
 pnpm exec cf deploy --dry-run
 pnpm exec cf deploy
 ```
-The config declares `CORELIB_API_TOKEN` as required, so a first deploy without it is refused; later deploys keep the stored value. Pass it the first time from a private JSON file: `pnpm exec cf deploy --secrets-file <path>.json`, containing `{"CORELIB_API_TOKEN":"..."}`. Avoid a `.env` file here: `cf` expands `$` in its values and lets an environment variable of the same name override them.
+The config declares `CORELIB_API_TOKEN` as required, so a first deploy without it is refused; later deploys keep the stored value. Pass it the first time from a private JSON file: `pnpm exec cf deploy --secrets-file <path>.json`, containing `{"CORELIB_API_TOKEN":"..."}`. Keep that file outside the repository; `.json` files are not git-ignored. Avoid a `.env` file here: `cf` expands `$` in its values and lets an environment variable of the same name override them.
 
 To roll back, find the previous `version_id` (not the deployment `id`) and send all traffic to it:
 ```bash
 pnpm exec cf workers deployments list --worker ts-cloud
 pnpm exec cf workers deployments create --worker ts-cloud --strategy percentage --versions '[{"version_id":"<version_id>","percentage":100}]'
 ```
+If a secret changed since that version, Cloudflare blocks the rollback; add `--bypass-deployment-checks` to go ahead.
 
 ### AWS Lambda
 The package is more than `handler.js`: it is `handler.mjs`, its chunk files and the native module `corelib-rust.node`. Build it with the script, not by hand:
@@ -308,3 +309,5 @@ The service expects the following environment variables (where applicable):
 - `CORELIB_TURSO_URL`: The URL of your Turso database.
 - `CORELIB_TURSO_TOKEN`: The authentication token for Turso.
 - `PORT`: (Cloud Run only) The port the server should listen on (defaults to 3000).
+
+On Cloudflare, set the Turso values as secrets: a deploy removes plain-text variables added in the dashboard.
