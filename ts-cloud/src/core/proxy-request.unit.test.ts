@@ -130,7 +130,12 @@ const secrets = {
 };
 
 function go(init: RequestInit = {}, url = START) {
-	return guardedFetch()(url, init) as Promise<Response>;
+	// ky's fetch type wants a Request; a URL string works the same here.
+	const send = guardedFetch() as (
+		u: string,
+		i: RequestInit,
+	) => Promise<Response>;
+	return send(url, init);
 }
 
 describe("guardedFetch", () => {
@@ -233,7 +238,7 @@ describe("guardedFetch", () => {
 	it.each<Hop>([[304, "/next"], [302], [200, "/next"]])(
 		"returns a %d with location %s untouched",
 		async (status, location) => {
-			const seen = network([status, location]);
+			const seen = network(location ? [status, location] : [status]);
 			expect((await go()).status).toBe(status);
 			expect(seen).toHaveLength(1);
 		},

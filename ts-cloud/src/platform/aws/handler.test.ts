@@ -1,4 +1,4 @@
-import type { APIGatewayProxyEventV2, Context } from "aws-lambda";
+import type { Context } from "aws-lambda";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { handler } from "./handler";
 
@@ -29,8 +29,11 @@ function invoke(
 				? undefined
 				: Buffer.from(JSON.stringify(options.body)).toString("base64"),
 		isBase64Encoded: options.body !== undefined,
-	} as unknown as APIGatewayProxyEventV2;
-	return handler(event, {} as Context) as Promise<{
+	};
+	return handler(
+		event as unknown as Parameters<typeof handler>[0],
+		{} as Context,
+	) as Promise<{
 		statusCode: number;
 		body: string;
 	}>;
