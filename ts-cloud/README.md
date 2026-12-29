@@ -182,8 +182,7 @@ export default defineConfig({
 			PLATFORM: bindings.text("cloudflare"),
 			// Required: a first deploy supplies it with --secrets-file; later deploys keep it.
 			CORELIB_API_TOKEN: bindings.secret(),
-			// Optional: CORELIB_TURSO_URL, CORELIB_TURSO_TOKEN. Set them as secrets; a deploy
-			// removes plain-text variables added in the dashboard.
+			// A deploy removes plain-text variables added in the dashboard.
 		},
 	},
 });
@@ -248,7 +247,7 @@ Run the service locally using `cf dev` and Vitest:
 # Start local dev server
 pnpm run dev
 
-# Run worker-specific tests (needs a prior `pnpm build` of the workspace)
+# Run worker-specific tests (run `pnpm build-all` at the root first)
 pnpm run test:worker
 ```
 
@@ -310,4 +309,4 @@ The service expects the following environment variables (where applicable):
 - `CORELIB_TURSO_TOKEN`: The authentication token for Turso.
 - `PORT`: (Cloud Run only) The port the server should listen on (defaults to 3000).
 
-On Cloudflare, set the Turso values as secrets: a deploy removes plain-text variables added in the dashboard.
+The SQL route does not work on Cloudflare yet: the bundle replaces `@libsql/client` with a stub. A Cloudflare deploy also removes plain-text variables added in the dashboard.

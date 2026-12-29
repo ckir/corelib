@@ -639,7 +639,7 @@ aws lambda update-function-code --function-name corelib --zip-file fileb://ts-cl
 
 # Cloud Run
 gcloud run deploy ts-cloud --source . --command node --args dist/cloudrun/server.js</code></pre>
-<p>Environment for deployments: <code>CORELIB_API_TOKEN</code> (required), <code>CORELIB_TURSO_URL</code> and <code>CORELIB_TURSO_TOKEN</code> (SQL route only; on Cloudflare set them as secrets), <code>PORT</code> (Cloud Run, default 3000). Keep the Worker's <code>alias</code> stubs in <code>ts-cloud/wrangler.config.ts</code>; removing them breaks the bundle. On Lambda the native module must be built against glibc 2.34, which is why the script builds inside <code>amazonlinux:2023</code>.</p>
+<p>Environment for deployments: <code>CORELIB_API_TOKEN</code> (required), <code>CORELIB_TURSO_URL</code> and <code>CORELIB_TURSO_TOKEN</code> (SQL route only; that route does not work on Cloudflare yet), <code>PORT</code> (Cloud Run, default 3000). Keep the Worker's <code>alias</code> stubs in <code>ts-cloud/wrangler.config.ts</code>; removing them breaks the bundle. On Lambda the native module must be built against glibc 2.34, which is why the script builds inside <code>amazonlinux:2023</code>.</p>
 
 <h2 id="confref">12. Configuration reference</h2>
 <h3>Config keys (bundled defaults)</h3>

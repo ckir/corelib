@@ -10,8 +10,7 @@ export default defineConfig({
 			PLATFORM: bindings.text("cloudflare"),
 			// Required: a first deploy supplies it with --secrets-file; later deploys keep it.
 			CORELIB_API_TOKEN: bindings.secret(),
-			// Optional: CORELIB_TURSO_URL, CORELIB_TURSO_TOKEN. Set them as secrets; a deploy
-			// removes plain-text variables added in the dashboard.
+			// A deploy removes plain-text variables added in the dashboard.
 		},
 	},
 });

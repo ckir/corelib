@@ -188,6 +188,9 @@ Owner: repository maintainer. No slot assigned yet.
   ts-cloud Worker integration tests, `cf deploy --dry-run` and `scripts/package-lambda.sh`.
   *Do:* add them to the pipeline. The Worker tests also pass with every `alias` in
   `ts-cloud/wrangler.config.ts` removed, so only a build (`cf deploy --dry-run`) checks them.
+- **SQL route cannot work on Cloudflare** — `ts-cloud/wrangler.config.ts` aliases `@libsql/client` to a stub
+  that throws, so `/api/v1/sql` fails on the Worker even with Turso credentials. *Do:* use
+  `@libsql/client/web` on the edge, or do not mount the route there.
 - **Dependabot cannot update the JSR dependency** — the npm update job fails on
   `@jsr/gadicc__yahoo-finance2` (404 / `private_source_authentication_failure`), so
   `ts-markets` never gets updates for it. *Do:* configure the JSR registry for Dependabot, or update by hand.
