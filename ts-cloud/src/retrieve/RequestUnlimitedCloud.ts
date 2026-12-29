@@ -5,7 +5,7 @@
  * Note: This proxy is transparent for single requests but returns RequestResult for bulk/error scenarios.
  */
 
-import { endPoint, type RequestResult } from "@ckirg/corelib";
+import { endPoint } from "@ckirg/corelib";
 import { type Context, Hono } from "hono";
 import type { Options as KyOptions } from "ky";
 import { errorStatus, toContentfulStatus } from "../core/http-status";
@@ -49,7 +49,10 @@ kyRouter.use("*", async (c, next) => {
  */
 kyRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 	try {
-		const body = await c.req.json().catch(() => null);
+		// Shape claimed by the client; each field is still checked at runtime below.
+		const body = await c.req
+			.json<{ url?: unknown; options?: KyOptions; endPoints?: unknown }>()
+			.catch(() => null);
 
 		if (!body) {
 			return c.json(
@@ -62,7 +65,8 @@ kyRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 		if (Array.isArray(body.endPoints)) {
 			const tooMany = rejectOversizedBulk(c, body.endPoints);
 			if (tooMany) return tooMany;
-			const results: RequestResult[] = await Promise.all(
+			// Rejected entries carry no `cid`, so this is wider than RequestResult.
+			const results = await Promise.all(
 				body.endPoints.map(
 					async (
 						ep: { url: string; options?: KyOptions } | null | undefined,

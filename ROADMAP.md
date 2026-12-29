@@ -145,6 +145,11 @@ than one global audit.
 
 ## Tooling / dev-workflow
 
+- **postgres (porsager) 3 -> 4** — held back from the 2026-12 majors. v4 defaults to `infer: false`, so
+  `Date`/boolean/`Buffer`/bigint/array parameters are no longer typed by the client, and
+  `PostgresDriver` exposes no `infer` option. Every postgres test mocks the driver. *Do:* add tests
+  against a real throwaway Postgres, decide the `infer` default, then bump.
+
 - **CI-offload + AI auto-fix workflow — SHIPPED** (2026-06-13, merged to `main` `303dcfa`, CI-fix `bcf6b86`;
   spec `docs/superpowers/specs/2026-06-13-ci-offload-autofix-design.md`, plan
   `docs/superpowers/plans/2026-06-13-ci-offload-autofix.md`, agy plan-phase EXECUTE-WITH-FIXES folded).

@@ -48,7 +48,14 @@ interface HistoricalRequest {
  */
 historicalRouter.post("/", async (c: Context<AppEnv>): Promise<Response> => {
 	try {
-		const body = await c.req.json().catch(() => null);
+		// Shape claimed by the client; each field is still checked at runtime below.
+		const body = await c.req
+			.json<{
+				symbol?: unknown;
+				options?: HistoricalOptions;
+				requests?: unknown;
+			}>()
+			.catch(() => null);
 
 		if (!body) {
 			return c.json(
