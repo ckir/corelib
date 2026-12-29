@@ -152,3 +152,28 @@ describe("shouldRunNow mirror-contract semantics (real croner)", () => {
 		expect(run(["0-59/10 * * * * * *"], "2026-11-24T12:00:00Z")).toBe(true);
 	});
 });
+
+describe("timezone (real croner)", () => {
+	it("throws at call time on an invalid zone, not later inside the timer", () => {
+		expect(() =>
+			includeExcludeCron(["0 0 9 * * *"], [], () => {}, "Invalid/Zone").stop(),
+		).toThrow(/Invalid\/Zone/);
+		expect(() =>
+			includeExcludeCron([], ["0 0 9 * * *"], () => {}, "Invalid/Zone").stop(),
+		).toThrow(/Invalid\/Zone/);
+	});
+
+	it("throws on an invalid zone even with no expressions", () => {
+		expect(() =>
+			shouldRunNow([], [], at("2026-01-01T00:00:00Z"), "Invalid/Zone"),
+		).toThrow(/Invalid\/Zone/);
+	});
+
+	it("follows New York wall-clock time across the spring DST change", () => {
+		const nine = (iso: string) =>
+			shouldRunNow(["0 0 9 * * *"], [], at(iso), "America/New_York");
+		expect(nine("2026-03-07T14:00:00Z")).toBe(true);
+		expect(nine("2026-03-09T13:00:00Z")).toBe(true);
+		expect(nine("2026-03-09T14:00:00Z")).toBe(false);
+	});
+});

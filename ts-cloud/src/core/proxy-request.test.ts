@@ -98,7 +98,22 @@ describe.each(routes)("%s client options", (path, url) => {
 			],
 		});
 		expect(res.status).toBe(200);
-		expect(seen).toHaveLength(3);
+		// A bulk reply is 200 even when every entry failed.
+		const results = (await res.json()) as { status: string }[];
+		expect(results.map((r) => r.status)).toEqual([
+			"success",
+			"success",
+			"success",
+		]);
+		expect(seen.map((r) => r.method)).toEqual(["GET", "GET", "GET"]);
+		expect(seen.map((r) => r.body)).toEqual([null, null, null]);
+	});
+
+	it("guards redirects in bulk requests", async () => {
+		const seen = network(redirect("http://10.0.0.1/"), ok);
+		const res = await send(path, { endPoints: [{ url }] });
+		expect(await res.json()).toMatchObject([{ status: "error" }]);
+		expect(seen).toHaveLength(1);
 	});
 });
 
@@ -126,6 +141,27 @@ describe.each(routes)("%s redirects", (path, url) => {
 });
 
 describe("redirect handling", () => {
+	it.each([
+		["single", { url: "https://api.nasdaq.com/api/x" }],
+		["bulk", { endPoints: [{ url: "https://api.nasdaq.com/api/x" }] }],
+		["GET ?url=", undefined],
+	])("keeps %s Nasdaq redirects on nasdaq.com", async (_name, body) => {
+		const seen = network(redirect("https://example.com/"), ok);
+		const res = await send(
+			body === undefined
+				? "/api/v1/markets/nasdaq?url=https://api.nasdaq.com/api/x"
+				: "/api/v1/markets/nasdaq",
+			body,
+		);
+		// A bulk reply is 200 and carries the refusal per item.
+		if (body && "endPoints" in body) {
+			expect(await res.json()).toMatchObject([{ status: "error" }]);
+		} else {
+			expect(res.status).toBe(403);
+		}
+		expect(seen).toHaveLength(1);
+	});
+
 	it("blocks a redirect off the Nasdaq allow-list", async () => {
 		const seen = network(redirect("https://example.com/"), ok);
 		const res = await send("/api/v1/markets/nasdaq", {
@@ -213,5 +249,97 @@ describe("redirect handling", () => {
 		});
 		expect(seen[1]?.headers.get("content-encoding")).toBeNull();
 		expect(seen[1]?.headers.get("content-language")).toBeNull();
+	});
+});
+
+describe("GET ?url= and response headers", () => {
+	const reply =
+		(status: number, headers: Record<string, string> = {}): Reply =>
+		() =>
+			new Response(status === 204 ? null : '{"ok":true}', {
+				status,
+				headers: { "content-type": "application/json", ...headers },
+			});
+
+	it.each(["/api/v1/ky", "/api/v1/markets/nasdaq"])(
+		"%s answers 400 without a url",
+		async (path) => {
+			const seen = network(ok);
+			expect((await send(path)).status).toBe(400);
+			expect(seen).toHaveLength(0);
+		},
+	);
+
+	it.each(routes)("%s maps 204 to 200 and keeps a 404", async (path, url) => {
+		network(reply(204), reply(404));
+		const target = `${path}?url=${encodeURIComponent(url)}`;
+		expect((await send(target)).status).toBe(200);
+		expect((await send(target)).status).toBe(404);
+	});
+
+	it.each(routes)(
+		"%s forwards cache headers but never set-cookie",
+		async (path, url) => {
+			network(
+				reply(200, {
+					etag: '"1"',
+					"cache-control": "max-age=1",
+					"last-modified": "Thu, 01 Jan 2026 00:00:00 GMT",
+					"set-cookie": "a=1",
+				}),
+			);
+			const res = await send(path, { url });
+			expect(res.headers.get("etag")).toBe('"1"');
+			expect(res.headers.get("cache-control")).toBe("max-age=1");
+			expect(res.headers.get("last-modified")).toContain("2026");
+			expect(res.headers.get("set-cookie")).toBeNull();
+		},
+	);
+
+	it("serves the Nasdaq 100 list", async () => {
+		// ts-markets fetches this itself, outside the guard, so the shared stub does not apply.
+		const rows = [{ symbol: "AAPL", companyName: "Apple" }];
+		const seen: string[] = [];
+		vi.stubGlobal("fetch", async (input: Request) => {
+			seen.push(input.url);
+			return Response.json({
+				data: { data: { rows } },
+				status: { rCode: 200 },
+			});
+		});
+		const res = await send("/api/v1/markets/nasdaq/groups/top100");
+		expect(res.status).toBe(200);
+		expect(JSON.stringify(await res.json())).toContain("AAPL");
+		expect(seen[0]).toContain("nasdaq100");
+	});
+});
+
+describe("malformed JSON bodies", () => {
+	it.each([
+		"/api/v1/ky",
+		"/api/v1/markets/nasdaq",
+		"/api/v1/markets/nasdaq/historical",
+		"/api/v1/sql",
+	])("%s answers 400", async (path) => {
+		const seen = network(ok);
+		for (const raw of ["{bad", "null", "[]", "123", '"str"']) {
+			const app = createRouter(
+				createEdgeLogger({ platform: "aws-lambda", section: "test" }),
+			);
+			const res = await app.request(
+				path,
+				{
+					method: "POST",
+					headers: {
+						authorization: `Bearer ${TOKEN}`,
+						"content-type": "application/json",
+					},
+					body: raw,
+				},
+				{ CORELIB_API_TOKEN: TOKEN },
+			);
+			expect([raw, res.status]).toEqual([raw, 400]);
+		}
+		expect(seen).toHaveLength(0);
 	});
 });

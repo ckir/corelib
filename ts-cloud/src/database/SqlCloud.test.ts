@@ -148,6 +148,8 @@ describe("SqlCloud Router", () => {
 	it.each([
 		["string params", "x"],
 		["number params", 3],
+		["null params", null],
+		["boolean params", true],
 	])(
 		"should return 400 for %s and not create a database",
 		async (_n, params) => {
