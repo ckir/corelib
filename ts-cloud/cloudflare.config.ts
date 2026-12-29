@@ -4,9 +4,7 @@ export default defineConfig({
 	worker: {
 		name: "ts-cloud",
 		compatibilityDate: "2025-02-04",
-		compatibilityFlags: [
-			"nodejs_compat",
-		],
+		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "src/platform/cloudflare/worker.ts",
 		env: {
 			PLATFORM: bindings.text("cloudflare"),
