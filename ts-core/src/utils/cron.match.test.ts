@@ -156,20 +156,10 @@ describe("shouldRunNow mirror-contract semantics (real croner)", () => {
 describe("timezone (real croner)", () => {
 	it("throws at call time on an invalid zone, not later inside the timer", () => {
 		expect(() =>
-			includeExcludeCron(
-				["0 0 9 * * *"],
-				[],
-				() => {},
-				"Invalid/Zone",
-			).stop(),
+			includeExcludeCron(["0 0 9 * * *"], [], () => {}, "Invalid/Zone").stop(),
 		).toThrow(/Invalid\/Zone/);
 		expect(() =>
-			includeExcludeCron(
-				[],
-				["0 0 9 * * *"],
-				() => {},
-				"Invalid/Zone",
-			).stop(),
+			includeExcludeCron([], ["0 0 9 * * *"], () => {}, "Invalid/Zone").stop(),
 		).toThrow(/Invalid\/Zone/);
 	});
 
