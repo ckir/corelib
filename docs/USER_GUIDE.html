@@ -630,7 +630,7 @@ curl -X POST https://your-service-url/api/v1/markets/nasdaq/historical \
 <h4>Build and deploy <span class="tag ill">illustrative</span></h4>
 <p>From a clone, <code>pnpm --filter @ckirg/corelib-cloud build</code> (script <code>build</code> in <code>ts-cloud</code>) produces <code>dist/cloudflare/worker.js</code>, <code>dist/aws/handler.mjs</code> and <code>dist/cloudrun/server.js</code>. Deploying is outside the scope of the local examples and was not run:</p>
 <pre><code># Cloudflare (from ts-cloud/)
-pnpm exec cf deploy --secrets-file &lt;path&gt;   # first time: CORELIB_API_TOKEN=...
+pnpm exec cf deploy --secrets-file &lt;path&gt;.json   # first time: {"CORELIB_API_TOKEN":"..."}
 pnpm exec cf deploy
 
 # AWS Lambda (from the repo root; needs docker, pnpm, zip)

@@ -71,7 +71,7 @@ Every `/api/v1` route except `/api/v1/health` (and `/health`) requires a bearer 
 curl -H "Authorization: Bearer $CORELIB_API_TOKEN" https://your-service-url/api/v1/markets/nasdaq/status
 ```
 
-- Set `CORELIB_API_TOKEN` as a binding/secret on every platform (`cf workers secrets update CORELIB_API_TOKEN --worker ts-cloud`, the `ApiToken` parameter in `sam-corelib/template.yaml`, or an env var on Cloud Run).
+- Set `CORELIB_API_TOKEN` as a binding/secret on every platform (`pnpm exec cf workers secrets update CORELIB_API_TOKEN --worker ts-cloud --type secret_text`, the `ApiToken` parameter in `sam-corelib/template.yaml`, or an env var on Cloud Run).
 - **Fail-closed:** if no token is configured the service answers `503` to protected routes; a missing or wrong token answers `401`.
 - The examples below omit the `Authorization` header for brevity; add it to each call.
 - **Proxy targets are restricted.** `/api/v1/ky` only fetches `http(s)` URLs without credentials, and refuses loopback, private, link-local (cloud metadata) and `.local`/`.internal` hosts with `400`. `/api/v1/markets/nasdaq` only fetches `nasdaq.com` hosts. The same checks apply to every redirect hop (at most 5; a refused one returns `403`, and another origin receives only content-negotiation and caching headers). Of the client `options`, only `method`, `headers`, `body`, `json`, `searchParams` and `timeout` are forwarded; the rest are dropped. Host names are checked as written: a public name that resolves to a private address is not detected.
@@ -176,15 +176,14 @@ export default defineConfig({
 	worker: {
 		name: "ts-cloud",
 		compatibilityDate: "2025-02-04",
-		compatibilityFlags: [
-			"nodejs_compat",
-		],
+		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "src/platform/cloudflare/worker.ts",
 		env: {
 			PLATFORM: bindings.text("cloudflare"),
-			// Set once with `cf workers secrets`; the protected routes answer 503 without it.
+			// Required: a first deploy supplies it with --secrets-file; later deploys keep it.
 			CORELIB_API_TOKEN: bindings.secret(),
-			// Optional Turso settings: CORELIB_TURSO_URL, CORELIB_TURSO_TOKEN.
+			// Optional: CORELIB_TURSO_URL, CORELIB_TURSO_TOKEN. Set them as secrets; a deploy
+			// removes plain-text variables added in the dashboard.
 		},
 	},
 });
@@ -273,12 +272,12 @@ pnpm exec cf auth login                      # once; or export CLOUDFLARE_API_TO
 pnpm exec cf deploy --dry-run
 pnpm exec cf deploy
 ```
-For the first deploy, pass the token from a private file: `pnpm exec cf deploy --secrets-file <path>` (a `.env` file with `CORELIB_API_TOKEN=...`). Without that secret, `/api/v1/*` answers 503.
+The config declares `CORELIB_API_TOKEN` as required, so a first deploy without it is refused; later deploys keep the stored value. Pass it the first time from a private JSON file: `pnpm exec cf deploy --secrets-file <path>.json`, containing `{"CORELIB_API_TOKEN":"..."}`. Avoid a `.env` file here: `cf` expands `$` in its values and lets an environment variable of the same name override them.
 
-To roll back, find the previous version and send all traffic to it:
+To roll back, find the previous `version_id` (not the deployment `id`) and send all traffic to it:
 ```bash
 pnpm exec cf workers deployments list --worker ts-cloud
-pnpm exec cf workers deployments create --worker ts-cloud --strategy percentage --versions '[{"version_id":"<id>","percentage":100}]'
+pnpm exec cf workers deployments create --worker ts-cloud --strategy percentage --versions '[{"version_id":"<version_id>","percentage":100}]'
 ```
 
 ### AWS Lambda

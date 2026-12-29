@@ -8,9 +8,10 @@ export default defineConfig({
 		entrypoint: "src/platform/cloudflare/worker.ts",
 		env: {
 			PLATFORM: bindings.text("cloudflare"),
-			// Set once with `cf workers secrets`; the protected routes answer 503 without it.
+			// Required: a first deploy supplies it with --secrets-file; later deploys keep it.
 			CORELIB_API_TOKEN: bindings.secret(),
-			// Optional Turso settings: CORELIB_TURSO_URL, CORELIB_TURSO_TOKEN.
+			// Optional: CORELIB_TURSO_URL, CORELIB_TURSO_TOKEN. Set them as secrets; a deploy
+			// removes plain-text variables added in the dashboard.
 		},
 	},
 });

@@ -31,7 +31,7 @@
         "test:run": "vitest run",
         "test:coverage": "vitest run --coverage",
         "test:integration": "vitest run --config vitest.integration.config.ts && vitest run --config vitest.integration.worker.config.ts",
-        "test:worker": "vitest --config vitest.config.ts",
+        "test:worker": "vitest --config vitest.integration.worker.config.ts",
         "typecheck": "tsc --noEmit",
         "lint": "biome check . --write --unsafe --max-diagnostics=100",
         "format": "biome format . --write",
