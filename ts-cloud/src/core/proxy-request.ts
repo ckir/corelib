@@ -27,7 +27,25 @@ const BLOCKED_HEADERS = new Set([
 ]);
 const MIN_TIMEOUT_MS = 100;
 const MAX_TIMEOUT_MS = 50_000;
-const MAX_REDIRECTS = 10;
+// Low on purpose: every hop is an outbound request, and ky may retry the whole chain.
+const MAX_REDIRECTS = 5;
+const BODY_HEADERS = [
+	"content-encoding",
+	"content-language",
+	"content-location",
+	"content-type",
+];
+const CROSS_ORIGIN_HEADERS = new Set([
+	"accept",
+	"accept-encoding",
+	"accept-language",
+	"cache-control",
+	"content-type",
+	"if-modified-since",
+	"if-none-match",
+	"range",
+	"user-agent",
+]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -97,44 +115,57 @@ export function guardedFetch(
 	guard: ProxyTargetOptions = {},
 ): NonNullable<KyOptions["fetch"]> {
 	return async (input, init) => {
-		let request = new Request(input, init);
-		for (let hop = 0; ; hop++) {
-			const blocked = checkProxyTarget(request.url, guard);
-			if (blocked) return refuse(blocked);
+		// Stays referenced for the whole call, so its abort signal (ky's timeout) keeps working.
+		const original = new Request(input, init);
+		let url = original.url;
+		let method = original.method;
+		const headers = new Headers(original.headers);
+		let body: ArrayBuffer | undefined;
 
-			// Keep a copy: sending consumes the body, and a 307/308 has to send it again.
-			const spare = request.clone();
-			const response = await fetch(request, { redirect: "manual" });
+		for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+			// Before `new Request`, which throws (and ky would retry) on a URL with credentials.
+			const blocked = checkProxyTarget(url, guard);
+			if (blocked) return refuse(blocked);
+			// Read once: sending consumes it, and a 307/308 has to send it again.
+			if (hop === 0 && original.body) body = await original.arrayBuffer();
+
+			const response = await fetch(
+				new Request(url, {
+					method,
+					headers,
+					...(body ? { body } : {}),
+					signal: original.signal,
+				}),
+				{ redirect: "manual" },
+			);
 			const location = response.headers.get("location");
 			if (![301, 302, 303, 307, 308].includes(response.status) || !location) {
 				return response;
 			}
 			await response.body?.cancel();
-			if (hop >= MAX_REDIRECTS) return refuse("Too many redirects");
 
 			let next: URL;
 			try {
-				next = new URL(location, spare.url);
+				next = new URL(location, url);
 			} catch {
 				return refuse("Invalid redirect target");
 			}
 			const toGet =
-				(response.status === 303 && spare.method !== "HEAD") ||
-				([301, 302].includes(response.status) && spare.method === "POST");
-			const method = toGet ? "GET" : spare.method;
-			const headers = new Headers(spare.headers);
-			if (next.origin !== new URL(spare.url).origin) {
-				headers.delete("authorization");
-				headers.delete("cookie");
+				(response.status === 303 && method !== "HEAD") ||
+				([301, 302].includes(response.status) && method === "POST");
+			if (toGet) {
+				method = "GET";
+				body = undefined;
+				for (const name of BODY_HEADERS) headers.delete(name);
 			}
-			if (toGet) headers.delete("content-type");
-			const hasBody = !toGet && method !== "GET" && method !== "HEAD";
-			request = new Request(next, {
-				method,
-				headers,
-				...(hasBody ? { body: await spare.arrayBuffer() } : {}),
-				signal: spare.signal,
-			});
+			if (next.origin !== new URL(url).origin) {
+				// An allow-list: credentials travel under names like x-api-key, not only authorization.
+				for (const name of [...headers.keys()]) {
+					if (!CROSS_ORIGIN_HEADERS.has(name)) headers.delete(name);
+				}
+			}
+			url = next.href;
 		}
+		return refuse("Too many redirects");
 	};
 }
