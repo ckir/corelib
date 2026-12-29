@@ -103,13 +103,13 @@ importers:
         version: link:../ts-markets
       '@hono/aws-lambda':
         specifier: ^1.0.4
-        version: 1.0.4(hono@5.0.6)
+        version: 1.0.4(hono@5.0.5)
       '@hono/node-server':
         specifier: ^2.2.0
-        version: 2.2.0(hono@5.0.6)
+        version: 2.2.0(hono@5.0.5)
       hono:
         specifier: ^5.0.5
-        version: 5.0.6
+        version: 5.0.5
       ky:
         specifier: ^2.3.0
         version: 2.3.0
@@ -199,8 +199,8 @@ importers:
         specifier: ^8.0.0
         version: 8.0.0
       postgres:
-        specifier: ^3.4.9
-        version: 3.4.9
+        specifier: ^4.3.0
+        version: 4.3.0
       serialize-error:
         specifier: ^13.1.0
         version: 13.1.0
@@ -231,7 +231,7 @@ importers:
         version: 3.0.11(@types/node@26.6.12)(graphql@16.15.0)(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
       pg-mem:
         specifier: ^3.0.14
-        version: 3.0.14(postgres@3.4.9)
+        version: 3.0.14(postgres@4.3.0)
       tsx:
         specifier: 'catalog:'
         version: 4.23.16
@@ -3272,12 +3272,12 @@ packages:
   help-me@5.0.0:
     resolution: {integrity: sha512-7xgomUX6ADmcYzFik0HzAxh/73YlKR9bmFzf51CZwR+b6YtzU2m0u49hQCqV6SvlqIqsaxovfwdvbnsw3b/zpg==}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
+  hono@4.13.28:
+    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
     engines: {node: '>=16.9.0'}
 
-  hono@5.0.6:
-    resolution: {integrity: sha512-1mYlei4WmYX7vg/+hN1Ok4MLmC2U6quQBOG4xBfwVIuAzmfWMckdF8N7oNqRNZrsGLF7iuhMvvxt660gf/C5SQ==}
+  hono@5.0.5:
+    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
     engines: {node: '>=22.12.0'}
 
   html-entities@2.6.0:
@@ -3961,9 +3961,9 @@ packages:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
-  postgres@3.4.9:
-    resolution: {integrity: sha512-GD3qdB0x1z9xgFI6cdRD6xu2Sp2WCOEoe3mtnyB5Ee0XrrL5Pe+e4CCnJrRMnL1zYtRDZmQQVbvOttLnKDLnaw==}
-    engines: {node: '>=12'}
+  postgres@4.3.0:
+    resolution: {integrity: sha512-szNqTXEd4J7oYteLv420B2uDz1dVciUuS15aLjiJUdLma3vRpgxXJgX6cbYiAK8BfLmSwhhdnqe8xgC5Dsuy2w==}
+    engines: {node: '>=18'}
 
   precond@0.2.3:
     resolution: {integrity: sha512-QCYG84SgGyGzqJ/vlMsxeXd/pgL/I94ixdNFyh1PusWmTCyVfPJjZ1K1jvHtsbfnXQs2TSkEP2fR7QiMZAnKFQ==}
@@ -5203,17 +5203,17 @@ snapshots:
       protobufjs: 7.6.6
       yargs: 17.7.3
 
-  '@hono/aws-lambda@1.0.4(hono@5.0.6)':
+  '@hono/aws-lambda@1.0.4(hono@5.0.5)':
     dependencies:
-      hono: 5.0.6
+      hono: 5.0.5
 
-  '@hono/node-server@2.2.0(hono@4.13.23)':
+  '@hono/node-server@2.2.0(hono@4.13.28)':
     dependencies:
-      hono: 4.13.23
+      hono: 4.13.28
 
-  '@hono/node-server@2.2.0(hono@5.0.6)':
+  '@hono/node-server@2.2.0(hono@5.0.5)':
     dependencies:
-      hono: 5.0.6
+      hono: 5.0.5
 
   '@img/colour@1.1.0': {}
 
@@ -5667,7 +5667,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.1(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.2.0(hono@4.13.23)
+      '@hono/node-server': 2.2.0(hono@4.13.28)
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
@@ -5677,7 +5677,7 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.3.0
       express-rate-limit: 8.7.1(express@5.3.0)
-      hono: 4.13.23
+      hono: 4.13.28
       jose: 6.2.12
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.1
@@ -7236,9 +7236,9 @@ snapshots:
 
   help-me@5.0.0: {}
 
-  hono@4.13.23: {}
+  hono@4.13.28: {}
 
-  hono@5.0.6: {}
+  hono@5.0.5: {}
 
   html-entities@2.6.0: {}
 
@@ -7813,7 +7813,7 @@ snapshots:
 
   pathe@2.0.3: {}
 
-  pg-mem@3.0.14(postgres@3.4.9):
+  pg-mem@3.0.14(postgres@4.3.0):
     dependencies:
       functional-red-black-tree: 1.0.1
       immutable: 4.3.8
@@ -7823,7 +7823,7 @@ snapshots:
       object-hash: 2.2.0
       pgsql-ast-parser: 12.0.2
     optionalDependencies:
-      postgres: 3.4.9
+      postgres: 4.3.0
 
   pgsql-ast-parser@12.0.2:
     dependencies:
@@ -7908,7 +7908,7 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  postgres@3.4.9: {}
+  postgres@4.3.0: {}
 
   precond@0.2.3: {}
 
