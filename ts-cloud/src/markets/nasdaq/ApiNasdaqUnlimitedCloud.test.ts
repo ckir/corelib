@@ -56,6 +56,7 @@ describe("ApiNasdaqUnlimitedCloud (Edge)", () => {
 		expect(body).toEqual(mockSuccess.value.body);
 		expect(endPoint).toHaveBeenCalledWith(MOCK_URL, {
 			headers: { "x-test": "header" },
+			fetch: expect.any(Function),
 		});
 	});
 
