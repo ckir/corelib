@@ -4,7 +4,7 @@
 //   - the logger resolves ./implementations/cloudflare.js on edge (never node/gcp/lambda),
 //   - DB drivers load via `await import(...)` only when createDatabase() opens a connection.
 // They are therefore dead on edge, but wrangler's bundler still statically resolves
-// the import() specifiers. We alias them (wrangler.toml [alias]) to this stub so the
+// the import() specifiers. We alias them (wrangler.config.ts `alias`) to this stub so the
 // worker bundles + boots; if any property is actually touched at runtime it means an
 // edge code path tried to use a Node-only dependency — fail loudly rather than silently.
 const fail = () => {

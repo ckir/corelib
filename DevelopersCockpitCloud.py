@@ -109,8 +109,8 @@ def display_menu():
     print("B: Build All TypeScript Cloud Targets")
     print("X: Build/Extract Linux Rust FFI (via Docker)")
     print("-------------------------------------------")
-    print("1: Local Cloudflare Simulation (wrangler dev)")
-    print("2: Deploy to Cloudflare Edge (wrangler deploy)")
+    print("1: Local Cloudflare Simulation (cf dev)")
+    print("2: Deploy to Cloudflare Edge (cf deploy)")
     print("-------------------------------------------")
     print("3: Local AWS SAM Simulation (sam local start-api)")
     print("4: Deploy to AWS Lambda (sam deploy)")
@@ -139,10 +139,10 @@ def main():
             ensure_linux_ffi()
 
         elif action == '1':
-            run_cmd('pnpm exec wrangler dev', cwd='ts-cloud')
+            run_cmd('pnpm exec cf dev', cwd='ts-cloud')
 
         elif action == '2':
-            run_cmd('pnpm exec wrangler deploy', cwd='ts-cloud')
+            run_cmd('pnpm exec cf deploy', cwd='ts-cloud')
 
         elif action == '3':
             print("[CLI] --- Local AWS SAM Simulation ---")

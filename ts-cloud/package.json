@@ -22,7 +22,7 @@
         "dist"
     ],
     "scripts": {
-        "dev": "wrangler dev",
+        "dev": "cf dev",
         "build": "tsup",
         "postbuild": "node -e \"const fs=require('fs');const path=require('path');const awsDir=path.join('dist','aws');const crDir=path.join('dist','cloudrun');[awsDir, crDir].forEach(d => { if(!fs.existsSync(d)) fs.mkdirSync(d, {recursive:true}); const candidates=['../ts-core/corelib-rust.node','../ts-core/dist/corelib-rust.node','../../ts-core/corelib-rust.node']; for(const rust of candidates){ if(fs.existsSync(rust)){ fs.copyFileSync(rust, path.join(d,'corelib-rust.node')); console.log('✅ Copied corelib-rust.node from ' + rust + ' to ' + d); break; } } });\"",
         "watch": "tsup --watch",
@@ -31,12 +31,14 @@
         "test:run": "vitest run",
         "test:coverage": "vitest run --coverage",
         "test:integration": "vitest run --config vitest.integration.config.ts && vitest run --config vitest.integration.worker.config.ts",
-        "test:worker": "vitest --config vitest.config.ts",
+        "test:worker": "vitest --config vitest.integration.worker.config.ts",
         "typecheck": "tsc --noEmit",
         "lint": "biome check . --write --unsafe --max-diagnostics=100",
         "format": "biome format . --write",
         "docs": "typedoc",
-        "clean": "del dist"
+        "clean": "del dist",
+        "deploy": "cf deploy",
+        "cf-typegen": "cf workers types"
     },
     "dependencies": {
         "@ckirg/corelib": "workspace:*",
@@ -48,10 +50,10 @@
         "serialize-error": "^13.1.0"
     },
     "devDependencies": {
-        "@cloudflare/vite-plugin": "^2.2.3",
-        "@cloudflare/vitest-pool-workers": "^0.23.0",
+        "@cloudflare/vitest-plugin": "^1.13.2",
         "@cloudflare/workers-types": "^5.20261223.1",
         "@types/aws-lambda": "^8.10.166",
+        "cf": "^1.4.0",
         "@types/deno": "catalog:",
         "@types/node": "catalog:",
         "bun-types": "^1.5.0",

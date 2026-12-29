@@ -1,3 +1,5 @@
+// NOTE 2026-12-29: ts-cloud/wrangler.toml was replaced by cloudflare.config.ts + wrangler.config.ts
+// (cf CLI). This resolved probe reads the old file, so it no longer runs as written.
 // =============================================
 // PROBE: edge-boot (B1.5) — does ts-core's node:* imports break the Worker?
 // =============================================
