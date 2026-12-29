@@ -73,10 +73,8 @@ describe("MongoSymbolStore connect errors (no server)", () => {
 
 describeMongo("MongoSymbolStore errors after connect (real MongoDB)", (uri) => {
 	it("maps a network error to unavailable but not a late authentication error", async () => {
-		const s = new MongoSymbolStore({
-			uri,
-			database: uniqueDatabaseName("mongoSymbolStore.errors.test.ts"),
-		});
+		const database = uniqueDatabaseName("mongoSymbolStore.errors.test.ts");
+		const s = new MongoSymbolStore({ uri, database });
 		await s.init();
 		try {
 			const find = vi.spyOn(Collection.prototype, "findOne");
@@ -89,6 +87,9 @@ describeMongo("MongoSymbolStore errors after connect (real MongoDB)", (uri) => {
 			await expect(s.find("AAPL")).rejects.toBe(late);
 		} finally {
 			await s.close();
+			const admin = new MongoClient(uri);
+			await admin.db(database).dropDatabase();
+			await admin.close();
 		}
 	});
 });

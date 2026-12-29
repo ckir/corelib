@@ -147,12 +147,18 @@ describe("redirect handling", () => {
 		["GET ?url=", undefined],
 	])("keeps %s Nasdaq redirects on nasdaq.com", async (_name, body) => {
 		const seen = network(redirect("https://example.com/"), ok);
-		await send(
+		const res = await send(
 			body === undefined
 				? "/api/v1/markets/nasdaq?url=https://api.nasdaq.com/api/x"
 				: "/api/v1/markets/nasdaq",
 			body,
 		);
+		// A bulk reply is 200 and carries the refusal per item.
+		if (body && "endPoints" in body) {
+			expect(await res.json()).toMatchObject([{ status: "error" }]);
+		} else {
+			expect(res.status).toBe(403);
+		}
 		expect(seen).toHaveLength(1);
 	});
 

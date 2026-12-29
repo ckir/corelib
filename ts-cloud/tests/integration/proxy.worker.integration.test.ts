@@ -8,11 +8,17 @@ const TOKEN = "worker-t0ken-t0ken";
 
 function network(...replies: Response[]) {
 	// workerd forbids reading a body outside its request, so record what is needed here.
-	const seen: { redirect: string; body: string }[] = [];
+	const seen: {
+		url: string;
+		method: string;
+		redirect: string;
+		body: string;
+	}[] = [];
 	vi.stubGlobal("fetch", async (input: Request, init?: RequestInit) => {
 		const req = new Request(input, init);
 		const reply = replies[seen.length] ?? Response.json({ ok: true });
-		seen.push({ redirect: req.redirect, body: await req.text() });
+		const { url, method, redirect } = req;
+		seen.push({ url, method, redirect, body: await req.text() });
 		return reply;
 	});
 	return seen;
@@ -65,6 +71,10 @@ describe("ts-cloud worker (edge/proxy)", () => {
 		});
 		expect(res.status).toBe(200);
 		expect(seen.map((r) => r.redirect)).toEqual(["manual", "manual"]);
+		expect(seen.map((r) => [r.method, r.url])).toEqual([
+			["POST", "https://example.com/"],
+			["POST", "https://example.com/again"],
+		]);
 		expect(seen[1]?.body).toBe('{"a":1}');
 	});
 

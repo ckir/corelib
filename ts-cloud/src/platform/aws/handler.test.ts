@@ -1,5 +1,13 @@
 import type { Context } from "aws-lambda";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+	afterAll,
+	afterEach,
+	beforeAll,
+	describe,
+	expect,
+	it,
+	vi,
+} from "vitest";
 import { handler } from "./handler";
 
 // The real Lambda entry, fed API Gateway HTTP API (payload 2.0) events.
@@ -43,6 +51,7 @@ beforeAll(() => {
 	vi.stubEnv("CORELIB_API_TOKEN", TOKEN);
 });
 afterEach(() => vi.unstubAllGlobals());
+afterAll(() => vi.unstubAllEnvs());
 
 describe("Lambda handler", () => {
 	it("answers /health", async () => {

@@ -163,6 +163,12 @@ describe("timezone (real croner)", () => {
 		).toThrow(/Invalid\/Zone/);
 	});
 
+	it("throws on an invalid zone even with no expressions", () => {
+		expect(() =>
+			shouldRunNow([], [], at("2026-01-01T00:00:00Z"), "Invalid/Zone"),
+		).toThrow(/Invalid\/Zone/);
+	});
+
 	it("follows New York wall-clock time across the spring DST change", () => {
 		const nine = (iso: string) =>
 			shouldRunNow(["0 0 9 * * *"], [], at(iso), "America/New_York");

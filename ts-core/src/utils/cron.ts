@@ -12,8 +12,8 @@ function compile(
 	const include = build(includeExprs);
 	const exclude = build(excludeExprs);
 	// croner only looks at the timezone when it first evaluates a date, which for a job is inside the
-	// timer. Evaluate once here so an invalid zone throws to the caller.
-	for (const c of [...include, ...exclude]) c.match(new Date());
+	// timer. It resolves zones through Intl, so ask Intl here and an invalid zone throws to the caller.
+	if (timezone) new Intl.DateTimeFormat("en-US", { timeZone: timezone });
 	// croner's match(): `nextRun(now)` is the NEXT occurrence and is never null for a recurring
 	// expression, so it cannot answer "does this match now".
 	return (now) =>

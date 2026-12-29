@@ -268,13 +268,20 @@ describe("guardedFetch", () => {
 		expect(seen).toHaveLength(1);
 	});
 
-	it("passes the caller's abort to every hop", async () => {
+	it("stops mid-chain when the caller aborts", async () => {
 		const controller = new AbortController();
-		const seen = network([302, "/next"]);
-		await go({ signal: controller.signal });
-		expect(seen[1]?.signal.aborted).toBe(false);
-		controller.abort();
-		expect(seen.map((r) => r.signal.aborted)).toEqual([true, true]);
+		let calls = 0;
+		vi.stubGlobal("fetch", async (input: Request) => {
+			input.signal.throwIfAborted();
+			calls++;
+			controller.abort();
+			return new Response(null, {
+				status: 302,
+				headers: { location: "/next" },
+			});
+		});
+		await expect(go({ signal: controller.signal })).rejects.toThrow(/abort/i);
+		expect(calls).toBe(1);
 	});
 
 	it("cancels the body of a redirect it follows", async () => {
