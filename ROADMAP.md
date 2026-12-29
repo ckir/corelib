@@ -174,6 +174,23 @@ than one global audit.
 - ✅ **Tighten the rust lint gate — DONE (Epic 5, 2026-06-15).** The rust gate now runs
   `cargo clippy --all-targets -- -D warnings` (lefthook `format-lint` + CI); the crate is warning-clean.
 
+## Open defects and CI gaps (triaged 2026-12-29)
+
+Owner: repository maintainer. No slot assigned yet.
+
+- **`PostgresDriver.stream` passes a batch to `onRow`** — postgres.js `cursor()` yields arrays of rows,
+  so `onRow` receives `[row]` instead of `row` (`ts-core/src/database/postgres/postgres-driver.ts:159`,
+  confirmed against the postgres README, not run against a server). *Do:* fix with a test against a real
+  throwaway Postgres, together with the postgres 4 item above.
+- **Historical route answers 500 to bad `options`** — `options: true` returns 500 instead of 400
+  (`ts-cloud/src/markets/nasdaq/HistoricalCloud.ts`, measured). *Do:* validate the shape and answer 400.
+- **CI never runs the Worker tests or the packaging checks** — `.github/workflows/pipeline.yml` skips the
+  ts-cloud Worker integration tests, `wrangler deploy --dry-run` and `scripts/package-lambda.sh`.
+  *Do:* add them to the pipeline.
+- **Dependabot cannot update the JSR dependency** — the npm update job fails on
+  `@jsr/gadicc__yahoo-finance2` (404 / `private_source_authentication_failure`), so
+  `ts-markets` never gets updates for it. *Do:* configure the JSR registry for Dependabot, or update by hand.
+
 ## Audit findings (2026-06-13)
 
 > Each cluster becomes its own spec→plan→cycle; no fixes were made in the audit cycle.
