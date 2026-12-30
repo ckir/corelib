@@ -184,10 +184,16 @@ Owner: repository maintainer. No slot assigned yet.
   throwaway Postgres, together with the postgres 4 item above.
 - **Historical route answers 500 to bad `options`** — `options: true` returns 500 instead of 400
   (`ts-cloud/src/markets/nasdaq/HistoricalCloud.ts`, measured). *Do:* validate the shape and answer 400.
-- **CI never runs the Worker tests or the packaging checks** — `.github/workflows/pipeline.yml` skips the
-  ts-cloud Worker integration tests, `cf deploy --dry-run` and `scripts/package-lambda.sh`.
-  *Do:* add them to the pipeline. The Worker tests also pass with every `alias` in
-  `ts-cloud/wrangler.config.ts` removed, so only a build (`cf deploy --dry-run`) checks them.
+- **CI never runs `scripts/package-lambda.sh`** — `.github/workflows/pipeline.yml` skips it, so a broken
+  Lambda package shows up only at deploy time. *Do:* add it to the pipeline.
+- **Nothing checks the Worker `alias` list** — the nine names in `ts-cloud/wrangler.config.ts` must match the
+  Cloudflare `external` list in `ts-cloud/tsup.config.ts` by hand. The Worker tests and the boot check pass
+  with every alias removed, and `cf deploy --dry-run` passes with the `mongodb` or `@libsql/client` alias
+  removed (measured 2026-12-30). *Do:* keep the names in one shared module, or drop the aliases that change
+  nothing.
+- **The edge stub is untested and sometimes unclear** — `ts-cloud/src/platform/cloudflare/server-dep-stub.mjs`
+  has no test, and `new stub()`, `new Client()` or `new MongoClient()` give "is not a constructor" instead of
+  its explanation (measured). *Do:* make the proxy target a `function`, export those names, and test it.
 - **SQL route cannot work on Cloudflare** — `ts-cloud/wrangler.config.ts` aliases `@libsql/client` to a stub
   that throws, so `/api/v1/sql` fails on the Worker even with Turso credentials. *Do:* use
   `@libsql/client/web` on the edge, or do not mount the route there.

@@ -199,6 +199,14 @@ jobs:
           MODE: "test"
           NODE_ENV: "test"
 
+      # The Worker suite runs in workerd but through Vite, so it cannot see a Worker that fails to start
+      # with its real bundle and config. The boot check covers that. Nothing is uploaded.
+      - name: Cloudflare Worker tests and boot check (Linux only)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          pnpm --filter @ckirg/corelib-cloud test:worker --run
+          pnpm check:worker-boot
+
       # Enforces the per-package coverage floors in each vitest.config.ts (re-runs the unit tests).
       - name: Coverage thresholds (Linux only)
         if: matrix.os == 'ubuntu-latest'
